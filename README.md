@@ -25,20 +25,19 @@ The current system is divided into two major pipelines:
 
 ### 1. Framework Ingestion Pipeline
 
-#### Framework Document -> Document Reading -> Clause Extraction -> Requirement Extraction -> 
-#### Framework Requirements ####
+#### Framework Document -> Document Reading -> Clause Extraction -> Requirement Extraction -> Framework Requirements ####
 
 Clauses are identified using pattern-based extraction for structures such as:
 
-. Section
-. Clause
-. Chapter
-. Article
-. Annex
-. Annexure
-. Appendix
-. Schedule
-. Numbered clauses
+##### . Section
+##### . Clause
+##### . Chapter
+##### . Article
+##### . Annex
+##### . Annexure
+##### . Appendix
+##### . Schedule
+##### . Numbered clauses
 
 The extracted clauses are then passed to an LLM to identify explicit compliance requirements.
 
@@ -154,23 +153,23 @@ The system has demonstrated different outcomes such as:
 
 The distance threshold also prevents low-relevance organization chunks from being passed to the LLM.
 
-### Current Challenges:
+#### Current Challenges:
 
-#### 1. Evidence Grounding:
+##### 1. Evidence Grounding:
 The LLM can occasionally introduce information that is not directly relevant to the retrieved evidence. Further prompt refinement and stronger evidence-grounding mechanisms are required to ensure that compliance decisions are based strictly on the supplied organization evidence.
 
-#### 2. Semantic Search Only:
+##### 2. Semantic Search Only:
 The current retrieval implementation uses semantic similarity. Some compliance requirements may contain important exact terms, identifiers, or phrases where keyword matching can be valuable.Hybrid search combining semantic and keyword retrieval is therefore planned.
 
-#### 3. Repeated Framework Requirement Extraction:
+##### 3. Repeated Framework Requirement Extraction:
 Currently, framework requirements can be extracted during processing runs. However, regulatory frameworks generally remain stable for a period while organization documents may change more frequently. Repeatedly extracting the same framework requirements can result in unnecessary LLM calls and increased latency. A persistent framework repository is therefore planned.
 
-## Planned Architecture Enhancements:
+### Planned Architecture Enhancements:
 
-### 1. Framework Repository:
+##### 1. Framework Repository:
 The framework will become controlled system data rather than being uploaded by every user. and the framework repository will act as the controlled source of truth for approved framework requirements.
 
-### 2. Framework Versioning:
+##### 2. Framework Versioning:
 Frameworks may change over time. Instead of reprocessing an entire framework every time a new version is received, future versions will be compared with the previous version.
 
 The system will identify:
@@ -182,12 +181,12 @@ The system will identify:
 
 Only affected requirements would need to be reprocessed where appropriate. This can reduce unnecessary LLM calls and improve processing efficiency.
 
-### 3. Hybrid Search:
+##### 3. Hybrid Search:
 The current implementation uses semantic search.
 Future retrieval will combine: Semantic Search + Keyword Search -> Hybrid Retrieval
 This is intended to improve retrieval when both conceptual similarity and exact terminology are important.
 
-### 4. Improved LLM Reliability:
+##### 4. Improved LLM Reliability:
 Future improvements will include:
 
     . More reliable structured output
@@ -198,29 +197,29 @@ Future improvements will include:
 
 The objective is to reduce hallucination and ensure that compliance conclusions remain evidence-based.
 
-## Planned User Experience:
+#### Planned User Experience:
 
 The final system is planned to support different user modes rather than requiring every user to perform a complete document comparison.
 
-### Mode 1: Full Compliance Assessment:
+##### Mode 1: Full Compliance Assessment:
 This mode provides an overall compliance assessment /report
 
-### Mode 2: Clause-Level Assesement:
+##### Mode 2: Clause-Level Assesement:
 A user may want to assess only a particular framework clause instead of running a complete assessment. This allows users to ask questions such as: Does our organization comply with this particular requirement?
 
-### Mode 3: Framework Q&A:
+##### Mode 3: Framework Q&A:
 The system will also support questions about the framework itself without performing a compliance comparison. For Example, What does the framework require regarding customer due diligence?
 This mode is intended to make the framework easier to understand and navigate.
 
-## Planned ADMIN and USER Model:
+### Planned ADMIN and USER Model:
 The framework document is planned to be controlled by an administrator.
 
-### Administrator: The Administrator will be responsibile for,
+##### Administrator: The Administrator will be responsibile for,
     . Uploading Frameworks
     . Managing Framework versions
     . Maintaining Framework Repository
 
-### User: The user will be responsible for,
+##### User: The user will be responsible for,
     . Selecting an approved framework
     . Uploading organization documents
     . Running Compliance assessments
@@ -230,7 +229,7 @@ The framework document is planned to be controlled by an administrator.
 
 User will not be able to modify the Framework content. 
 
-## Project Structure:
+#### Project Structure:
 
 Compliance_AI/
 │
@@ -297,7 +296,7 @@ Compliance_AI/
 └── requirements.txt
 
 
-## Technology Stack:
+#### Technology Stack:
 | Component           | Current Technology                    |
 | ------------------- | ------------------------------------- |
 | Language            | Python                                |
@@ -311,8 +310,8 @@ Compliance_AI/
 | Architecture        | Retrieval-Augmented Generation (RAG)  |
 
 
-### Current Status: The current implementation has reached a working end-to-end RAG compliance assessment pipeline.
+#### Current Status: The current implementation has reached a working end-to-end RAG compliance assessment pipeline.
 
-### Note: Regulatory/framework and organization documents used during development and testing are not included in this repository.
+#### Note: Regulatory/framework and organization documents used during development and testing are not included in this repository.
 
 API keys and other environment-specific configuration are also excluded from version control.

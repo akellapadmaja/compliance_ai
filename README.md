@@ -25,19 +25,8 @@ The current system is divided into two major pipelines:
 
 ### 1. Framework Ingestion Pipeline
 
-Framework Document
-        |
-        v
-Document Reading
-        |
-        v
-Clause Extraction
-        |
-        v
-Requirement Extraction
-        |
-        v
-Framework Requirements
+Framework Document -> Document Reading -> Clause Extraction -> Requirement Extraction -> 
+Framework Requirements 
 
 Clauses are identified using pattern-based extraction for structures such as:
 
@@ -55,34 +44,7 @@ The extracted clauses are then passed to an LLM to identify explicit compliance 
 
 2. Organization Document and Retrieval Pipeline
 
-Organization Documents
-        |
-        v
-Document Reading / Cleaning
-        |
-        v
-Chunking
-        |
-        v
-BGE Embeddings
-        |
-        v
-ChromaDB
-        |
-        v
-Semantic Retrieval
-        |
-        v
-Distance Threshold Filtering
-        |
-        v
-Relevant Evidence
-        |
-        v
-LLM Compliance Analysis
-        |
-        v
-Compliance Result
+Organization Documents -> Document Reading / Cleaning -> Chunking -> BGE Embeddings -> ChromaDB -> Semantic Retrieval -> Distance Threshold Filtering -> Relevant Evidence -> LLM Compliance Analysis -> Compliance Result
 
 For each framework requirement, the system retrieves the most relevant organization document chunks and provides only the relevant evidence to the LLM for assessment.
 
@@ -141,22 +103,7 @@ Potential production alternatives include managed vector databases such as Pinec
 
 The current retrieval implementation uses semantic vector similarity.
 
-Requirement
-     |
-     v
-Requirement Embedding
-     |
-     v
-ChromaDB Similarity Search
-     |
-     v
-Top-K Organization Chunks
-     |
-     v
-Distance Threshold
-     |
-     v
-Relevant Evidence
+Requirement -> Requirement Embedding -> ChromaDB Similarity Search -> Top-K Organization Chunks -> Distance Threshold -> Relevant Evidence
 
 The current configuration retrieves the top 5 candidates. A distance threshold is then applied so that retrieved chunks that are not sufficiently similar are excluded before being sent to the LLM. This was introduced because simply sending a fixed number of top-K chunks to the LLM can result in unrelated evidence being considered during compliance analysis.
 

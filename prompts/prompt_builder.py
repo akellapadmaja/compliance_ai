@@ -11,17 +11,53 @@ class PromptBuilder:
         1. Return ONLY a valid JSON array.
         Do not include explanations, introductions, markdown, or code fences.
         The first character of your response must be '[' and the last character must be ']'.
-        2. Extract every explicit compliance requirement.
-        3. One requirement per JSON object.
-        4. Do not merge multiple requirements into one.
-        5. Ignore explanations, examples, notes, and informative text.
-        6. If no compliance requirements exist, return [].
+        2. Extract requirements ONLY from the content belonging to the
+        supplied Clause ID and Title.
+        3. Do NOT extract, copy, or infer a requirement that belongs to
+        another clause or sub-clause.
+        4. Treat the supplied Clause ID as the authoritative identity
+        of the requirements being extracted.
+        5. If the content contains references to another clause,
+        do not treat that referenced clause as part of the current clause.
+        6. Extract every explicit compliance requirement that belongs
+        to this clause.
+        7. One requirement per JSON object.
+        8. Do not merge multiple independent requirements into one.
+        9. Ignore explanations, examples, notes, background information,
+        definitions, and informative text unless they themselves contain
+        an explicit compliance obligation.
+        10. If this clause contains no explicit compliance requirement,
+        return [].
+        11. Preserve important regulatory and technical terminology from
+        the source clause.
+        12. Preserve defined terms, control names, technology names,
+        acronyms, regulatory terms, thresholds, frequencies, dates,
+        percentages, roles, and other specific qualifiers when they are
+        part of the requirement.
+        13. Do not replace important regulatory or technical terms with
+        generic synonyms.
+        14. Formulate the requirement clearly while remaining faithful
+        to the terminology and meaning of the actual requirement.
 
+        
         Clause ID: {clause["clause_id"]}
         Title: {clause["title"]}
 
         Content:
         {clause["content"]}
+
+        IMPORTANT CLAUSE BOUNDARY CHECK:
+
+        Before returning the answer, verify that every extracted
+        requirement belongs to:
+
+        Clause ID: {clause["clause_id"]}
+        Clause Title: {clause["title"]}
+
+        If a requirement belongs to a different clause or sub-clause,
+        DO NOT include it in the output.
+
+        The output must contain only requirements owned by this clause.
 
         Expected Output:
 
@@ -147,6 +183,16 @@ class PromptBuilder:
                 }}
             ]
         }}
+
+         JSON VALIDITY RULES:
+
+        - The response must be syntactically valid JSON.
+        - All JSON property names must use double quotes.
+        - All string values must use double quotes.
+        - If a string contains double quotes, escape them as \\".
+        - Do not place unescaped double quotes inside string values.
+        - Do not include trailing commas.
+        - Do not add any text before or after the JSON object.
 
         Rules for matched_evidence:
 

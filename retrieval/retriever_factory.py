@@ -1,5 +1,5 @@
 
-from retrieval.vector_retriever import VectorRetriever
+from retrieval.hybrid_retriever import HybridRetriever
 
 
 class RetrieverFactory:
@@ -7,6 +7,6 @@ class RetrieverFactory:
     @staticmethod
     def get_retriever():
 
-        retriever = VectorRetriever()
+        retriever = HybridRetriever()
 
         return retriever

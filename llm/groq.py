@@ -1,3 +1,4 @@
+import time
 from groq import Groq
 from config import Config
 
@@ -6,42 +7,46 @@ class GroqLLM:
 
     def __init__(self):
         self.client = Groq(api_key=Config.GROQ_API_KEY)
-        self.model = "llama-3.1-8b-instant"
+        self.model = "openai/gpt-oss-20b"
 
     def generate_response(self, prompt):
 
-        try:
+        max_retries = 3
 
-            response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-            )
+        for attempt in range(max_retries):
 
-            return response.choices[0].message.content
+            try:
 
-        except Exception as e:
-            raise RuntimeError(f"Groq Error: {e}")
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=[
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ]
+                )
 
+                return response.choices[0].message.content
 
-    """ def generate_response(self, prompt):
+            except Exception as e:
 
-        try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-            )
+                if "rate_limit_exceeded" in str(e):
 
-            return response.choices[0].message.content
+                    print(
+                        f"Rate limit reached. "
+                        f"Waiting 6 seconds... "
+                        f"(Attempt {attempt + 1}/{max_retries})"
+                    )
 
-        except Exception as e:
-            raise RuntimeError(f"Groq Error: {e}") """
+                    time.sleep(6)
+
+                else:
+
+                    raise RuntimeError(
+                        f"Groq Error: {e}"
+                    )
+
+        raise RuntimeError(
+            "Groq rate limit exceeded after multiple retries."
+        )

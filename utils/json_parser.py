@@ -32,6 +32,8 @@ def extract_json(response: str):
 
     except json.JSONDecodeError as e:
 
-        raise ValueError(
-            f"Invalid JSON returned by LLM.\n{e}"
-        )
+         raise ValueError(
+        f"Invalid JSON returned by LLM.\n"
+        f"Error: {e}\n"
+        f"Response:\n{response}"
+    ) from e

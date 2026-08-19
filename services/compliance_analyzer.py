@@ -26,8 +26,32 @@ class ComplianceAnalyzer:
 
         response = self.llm.generate_response(prompt)
 
-        result = extract_json(response)
-       
+        try:
+            result = extract_json(response)
+
+        except ValueError:
+
+            print("\nInvalid JSON received from LLM.")
+            print("Attempting JSON repair...")
+
+            repair_prompt = self._build_json_repair_prompt(response)
+
+            repaired_response = self.llm.generate_response(
+                repair_prompt
+            )
+
+            try:
+
+                result = extract_json(repaired_response)
+
+            except ValueError:
+
+                print("JSON repair failed.")
+
+                return {
+                    "status": "Analysis Error",
+                    "reason": "LLM returned invalid JSON after retry."
+                }
 
         if isinstance(result, list):
 
@@ -38,3 +62,30 @@ class ComplianceAnalyzer:
                 result = result[0]
 
         return result
+
+    def _build_json_repair_prompt(self, response: str) -> str:
+
+        return f"""
+The following response was intended to be valid JSON,
+but it contains a JSON syntax error.
+
+Repair ONLY the JSON syntax.
+
+Rules:
+1. Return ONLY valid JSON.
+2. Do not add explanations.
+3. Do not add markdown or code fences.
+4. Do not change the meaning of the response.
+5. Do not change the compliance status.
+6. Do not change the reason.
+7. Do not add or remove evidence.
+8. Properly escape double quotes inside string values.
+9. Remove invalid trailing commas if present.
+10. Ensure all brackets and braces are correctly closed.
+
+Invalid response:
+
+{response}
+
+Return ONLY the corrected JSON.
+"""

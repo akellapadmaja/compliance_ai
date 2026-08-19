@@ -16,6 +16,7 @@ class ChromaStore(BaseVectorStore):
             name=Config.COLLECTION_NAME
         )
 
+
     def add_documents(
             self,
             ids,

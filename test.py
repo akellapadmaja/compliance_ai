@@ -1,3 +1,7 @@
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
 import os
 
 from document.reader import DocumentReader
@@ -9,13 +13,16 @@ from ingestion.organization.organization_handler import OrganizationHandler
 from retrieval.retriever_factory import RetrieverFactory
 from services.compliance_analyzer import ComplianceAnalyzer
 
+from storage.framework_repository import FrameworkRepository
 
-FRAMEWORK_PATH = r"C:\Users\imakh\OneDrive\Desktop\Fictional_RBI_Framework.docx"
+
+
+FRAMEWORK_PATH = r"C:\Users\imakh\Downloads\RBI_Master_Framework_2025.pdf"
 
 ORGANIZATION_FILES = [
-    r"C:\Users\imakh\Downloads\Information_Security_Policy.docx",
-    r"C:\Users\imakh\Downloads\Customer_Onboarding_Policy.docx",
-    r"C:\Users\imakh\Downloads\AML_Monitoring_SOP.docx"
+    r"C:\Users\imakh\Downloads\Bank_Policy_Docs\BOB_Account_Opening_Maintenance_Policy.docx",
+    r"C:\Users\imakh\Downloads\Bank_Policy_Docs\BOB_Customer_Onboarding_Policy.docx",
+    r"C:\Users\imakh\Downloads\Bank_Policy_Docs\BOB_Fraud_Prevention_BCP_Policy.docx"
 ]
 
 
@@ -31,9 +38,29 @@ def main():
     framework_text = reader.read(FRAMEWORK_PATH)
     framework_text = cleaner.clean(framework_text)
 
-    framework_handler = FrameworkHandler()
+    framework_repository = FrameworkRepository()
 
-    requirements = framework_handler.process(framework_text)
+    if framework_repository.exists(FRAMEWORK_PATH):
+
+        print("\nFramework repository found.")
+        print("Loading existing requirements...")
+        print("LLM will NOT be called.")
+
+        requirements = framework_repository.load(FRAMEWORK_PATH)
+
+    else:
+
+        print("\nFramework repository not found.")
+        print("Generating requirements using LLM...")
+
+        framework_handler = FrameworkHandler()
+
+        requirements = framework_handler.process(framework_text)
+
+        framework_repository.save(
+        FRAMEWORK_PATH,
+        requirements
+        )
 
     print(f"\nTotal Requirements : {len(requirements)}")
 
@@ -88,6 +115,15 @@ def main():
             print("-" * 80)
             print(f"Evidence {index}")
             print(f"Document : {chunk['metadata']['document_name']}")
+            print(f"Chunk ID : {chunk['metadata']['chunk_id']}")
+
+            if "reranker_score" in chunk:
+                print(
+                    f"Reranker Score : "
+                    f"{chunk['reranker_score']:.4f}"
+                )
+            print("-" * 80)
+            print(chunk["text"])
             print("-" * 80)
 
         result = compliance_analyzer.analyze(

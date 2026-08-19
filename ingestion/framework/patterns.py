@@ -3,7 +3,7 @@ import re
 HEADING_PATTERNS = [
 
     re.compile(
-        r'^(?P<id>\d+(?:\.\d+)*)\s+(?P<title>.+)$',
+        r'^(?P<id>\d+(?:\.\d+)+)\s+(?P<title>.+)$',
         re.MULTILINE
     ),
 

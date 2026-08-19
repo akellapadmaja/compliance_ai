@@ -5,6 +5,7 @@ from document.cleaner import DocumentCleaner
 from chunking.chunk_manager import ChunkManager
 from embedding.embedding_factory import EmbeddingFactory
 from vectorstore.chroma_store import ChromaStore
+from storage.bm25_store import BM25Store
 from config import Config
 
 
@@ -18,6 +19,7 @@ class OrganizationHandler:
 
         self.embedding = EmbeddingFactory.get_embedding()
         self.vector_store = ChromaStore()
+        self.bm25_store = BM25Store()
 
     def process(self, file_paths: list):
         """
@@ -69,4 +71,11 @@ class OrganizationHandler:
 
             )
 
+            self.bm25_store.add_documents(
+
+                ids=ids,
+                documents=texts,
+                metadatas=metadata
+
+            )
             print(f"{document_name} indexed successfully.")

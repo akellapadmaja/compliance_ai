@@ -275,71 +275,7 @@ User: The user will be responsible for,
 
 User will not be able to modify the Framework content. 
 
-Project Structure:
 
-Compliance_AI/
-│
-├── chunking/
-│   └── chunk_manager.py
-│
-├── document/
-│   ├── cleaner.py
-│   └── reader.py
-│
-├── embedding/
-│   ├── base_embedding.py
-│   ├── bge_embedding.py
-│   └── embedding_factory.py
-│
-├── ingestion/
-│   ├── framework/
-│   │   ├── clause_extractor.py
-│   │   ├── framework_handler.py
-│   │   ├── patterns.py
-│   │   └── requirement_extractor.py
-│   │
-│   └── organization/
-│       └── organization_handler.py
-│
-├── llm/
-│   ├── base_llm.py
-│   ├── gemini.py
-│   ├── groq.py
-│   ├── llm_factory.py
-│   └── ollama.py
-│
-├── prompts/
-│   └── prompt_builder.py
-│
-├── reporting/
-│   └── report_generator.py
-│
-├── retrieval/
-│   ├── base_retriever.py
-│   ├── retriever_factory.py
-│   └── vector_retriever.py
-│
-├── services/
-│   ├── analyser.py
-│   └── compliance_analyzer.py
-│
-├── utils/
-│   ├── exceptions.py
-│   └── json_parser.py
-│
-├── validation/
-│   ├── compliance_validator.py
-│   └── evidence_retriever.py
-│
-├── vectorstore/
-│   ├── base_vectorstore.py
-│   ├── chroma_store.py
-│   └── vectorstore_factory.py
-│
-├── config.py
-├── main.py
-├── test.py
-└── requirements.txt
 
 Technology Stack:
 | Component           | Current Technology                    |

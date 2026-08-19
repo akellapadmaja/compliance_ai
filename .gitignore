@@ -19,3 +19,7 @@ vectordb/
 
 data/
 
+# Generated storage files
+storage/*_repository.json
+storage/Backup_repository.json
+storage/bm25_index.pkl

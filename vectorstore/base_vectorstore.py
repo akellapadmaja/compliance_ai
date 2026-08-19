@@ -12,4 +12,3 @@ class BaseVectorStore(ABC):
     def similarity_search(
         self,query_embedding, top_k):
         pass
-

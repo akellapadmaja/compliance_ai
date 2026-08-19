@@ -25,76 +25,37 @@ The current system is divided into two major pipelines:
 
 ### 1. Framework Ingestion Pipeline
 
-Framework Document
-        |
-        v
-Document Reading
-        |
-        v
-Clause Extraction
-        |
-        v
-Requirement Extraction
-        |
-        v
-Framework Requirements
+#### Framework Document -> Document Reading -> Clause Extraction -> Requirement Extraction -> Framework Requirements ####
 
 Clauses are identified using pattern-based extraction for structures such as:
 
-. Section
-. Clause
-. Chapter
-. Article
-. Annex
-. Annexure
-. Appendix
-. Schedule
-. Numbered clauses
+##### . Section
+##### . Clause
+##### . Chapter
+##### . Article
+##### . Annex
+##### . Annexure
+##### . Appendix
+##### . Schedule
+##### . Numbered clauses
 
 The extracted clauses are then passed to an LLM to identify explicit compliance requirements.
 
-2. Organization Document and Retrieval Pipeline
+### 2. Organization Document and Retrieval Pipeline
 
-Organization Documents
-        |
-        v
-Document Reading / Cleaning
-        |
-        v
-Chunking
-        |
-        v
-BGE Embeddings
-        |
-        v
-ChromaDB
-        |
-        v
-Semantic Retrieval
-        |
-        v
-Distance Threshold Filtering
-        |
-        v
-Relevant Evidence
-        |
-        v
-LLM Compliance Analysis
-        |
-        v
-Compliance Result
+#### Organization Documents -> Document Reading / Cleaning -> Chunking -> BGE Embeddings -> ChromaDB -> Semantic Retrieval -> Distance Threshold Filtering -> Relevant Evidence -> LLM Compliance Analysis -> Compliance Result
 
 For each framework requirement, the system retrieves the most relevant organization document chunks and provides only the relevant evidence to the LLM for assessment.
 
 
-Current Implementation:
+### Current Implementation:
 
-1.Framework Clause Extraction
+#### 1.Framework Clause Extraction
 
 Framework clauses are currently identified using regular-expression based patterns.
 This approach was selected because regulatory/framework documents commonly contain identifiable structural markers. Pattern-based extraction provides a deterministic first stage for identifying the framework structure without relying entirely on an LLM.
 
-2. Requirement Extraction:
+#### 2. Requirement Extraction:
 
 After clause extraction, each clause is sent to the LLM with instructions to identify explicit compliance requirements. 
 The requirement extraction prompt instructs the model to:
@@ -111,20 +72,20 @@ The extracted requirements are associated with their corresponding:
 . Clause title
 . Requirement text
 
-3. Embedding Model:
+#### 3. Embedding Model:
 
 The current embedding model is BAAI/bge-base-en-v1.5
 It is implemented using the sentence-transformers library. The model is used to generate embeddings for organization document chunks and user/query text.
 
 Embeddings are normalized before storage and retrieval.
 
-- Why BGE?
+#### - Why BGE?
 
 The project requires semantic similarity rather than relying only on exact keyword matching.
 
 For example, a framework requirement may use different terminology from an organization's policy document while expressing a related concept. Semantic embeddings allow the system to identify such conceptual similarity. Keyword-only retrieval is planned as a future enhancement through hybrid search.
 
-4. Vector Database:
+#### 4. Vector Database:
 
 The current vector database is: ChromaDB
 ChromaDB is configured using its persistent local client. ChromaDB was selected for the current prototype because, 
@@ -137,30 +98,15 @@ ChromaDB is configured using its persistent local client. ChromaDB was selected 
 
 Potential production alternatives include managed vector databases such as Pinecone, cloud-native vector storage options depending on scalability, security and organizational requirements.
 
-5. Retrieval:
+#### 5. Retrieval:
 
 The current retrieval implementation uses semantic vector similarity.
 
-Requirement
-     |
-     v
-Requirement Embedding
-     |
-     v
-ChromaDB Similarity Search
-     |
-     v
-Top-K Organization Chunks
-     |
-     v
-Distance Threshold
-     |
-     v
-Relevant Evidence
+#### Requirement -> Requirement Embedding -> ChromaDB Similarity Search -> Top-K Organization Chunks -> Distance Threshold -> Relevant Evidence
 
 The current configuration retrieves the top 5 candidates. A distance threshold is then applied so that retrieved chunks that are not sufficiently similar are excluded before being sent to the LLM. This was introduced because simply sending a fixed number of top-K chunks to the LLM can result in unrelated evidence being considered during compliance analysis.
 
-6. Compliance Analysis:
+#### 6. Compliance Analysis:
 
 The compliance analyzer compares one framework requirement against the retrieved organization evidence.
 
@@ -207,19 +153,24 @@ The system has demonstrated different outcomes such as:
 
 The distance threshold also prevents low-relevance organization chunks from being passed to the LLM.
 
-Current Challenges:
+#### Current Challenges:
 
-1. Evidence Grounding: The LLM can occasionally introduce information that is not directly relevant to the retrieved evidence. Further prompt refinement and stronger evidence-grounding mechanisms are required to ensure that compliance decisions are based strictly on the supplied organization evidence.
+#### 1. Evidence Grounding:
+The LLM can occasionally introduce information that is not directly relevant to the retrieved evidence. Further prompt refinement and stronger evidence-grounding mechanisms are required to ensure that compliance decisions are based strictly on the supplied organization evidence.
 
-2. Semantic Search Only: The current retrieval implementation uses semantic similarity. Some compliance requirements may contain important exact terms, identifiers, or phrases where keyword matching can be valuable.Hybrid search combining semantic and keyword retrieval is therefore planned.
+#### 2. Semantic Search Only:
+The current retrieval implementation uses semantic similarity. Some compliance requirements may contain important exact terms, identifiers, or phrases where keyword matching can be valuable.Hybrid search combining semantic and keyword retrieval is therefore planned.
 
-3. Repeated Framework Requirement Extraction: Currently, framework requirements can be extracted during processing runs. However, regulatory frameworks generally remain stable for a period while organization documents may change more frequently. Repeatedly extracting the same framework requirements can result in unnecessary LLM calls and increased latency. A persistent framework repository is therefore planned.
+#### 3. Repeated Framework Requirement Extraction:
+Currently, framework requirements can be extracted during processing runs. However, regulatory frameworks generally remain stable for a period while organization documents may change more frequently. Repeatedly extracting the same framework requirements can result in unnecessary LLM calls and increased latency. A persistent framework repository is therefore planned.
 
-Planned Architecture Enhancements:
+### Planned Architecture Enhancements:
 
-1. Framework Repository: The framework will become controlled system data rather than being uploaded by every user. and the framework repository will act as the controlled source of truth for approved framework requirements.
+#### 1. Framework Repository:
+The framework will become controlled system data rather than being uploaded by every user. and the framework repository will act as the controlled source of truth for approved framework requirements.
 
-2. Framework Versioning: Frameworks may change over time. Instead of reprocessing an entire framework every time a new version is received, future versions will be compared with the previous version.
+#### 2. Framework Versioning:
+Frameworks may change over time. Instead of reprocessing an entire framework every time a new version is received, future versions will be compared with the previous version.
 
 The system will identify:
 
@@ -230,13 +181,13 @@ The system will identify:
 
 Only affected requirements would need to be reprocessed where appropriate. This can reduce unnecessary LLM calls and improve processing efficiency.
 
-3. Hybrid Search: The current implementation uses semantic search.
-
+#### 3. Hybrid Search:
+The current implementation uses semantic search.
 Future retrieval will combine: Semantic Search + Keyword Search -> Hybrid Retrieval
-
 This is intended to improve retrieval when both conceptual similarity and exact terminology are important.
 
-4. Improved LLM Reliability: Future improvements will include:
+#### 4. Improved LLM Reliability:
+Future improvements will include:
 
     . More reliable structured output
     . Better requirement extraction prompts
@@ -246,26 +197,29 @@ This is intended to improve retrieval when both conceptual similarity and exact 
 
 The objective is to reduce hallucination and ensure that compliance conclusions remain evidence-based.
 
-Planned User Experience:
+### Planned User Experience:
 
 The final system is planned to support different user modes rather than requiring every user to perform a complete document comparison.
 
-Mode 1: Full Compliance Assessment: This mode provides an overall compliance assessment /report
+#### Mode 1: Full Compliance Assessment:
+This mode provides an overall compliance assessment /report
 
-Mode 2: Clause-Level Assesement: A user may want to assess only a particular framework clause instead of running a complete assessment. This allows users to ask questions such as: Does our organization comply with this particular requirement?
+#### Mode 2: Clause-Level Assesement:
+A user may want to assess only a particular framework clause instead of running a complete assessment. This allows users to ask questions such as: Does our organization comply with this particular requirement?
 
-Mode 3: Framework Q&A: The system will also support questions about the framework itself without performing a compliance comparison. For Example, What does the framework require regarding customer due diligence?
+#### Mode 3: Framework Q&A:
+The system will also support questions about the framework itself without performing a compliance comparison. For Example, What does the framework require regarding customer due diligence?
 This mode is intended to make the framework easier to understand and navigate.
 
-Planned ADMIN and USER Model:
+### Planned ADMIN and USER Model:
 The framework document is planned to be controlled by an administrator.
 
-Administrator: The Administrator will be responsibile for,
+##### Administrator: The Administrator will be responsibile for,
     . Uploading Frameworks
     . Managing Framework versions
     . Maintaining Framework Repository
 
-User: The user will be responsible for,
+##### User: The user will be responsible for,
     . Selecting an approved framework
     . Uploading organization documents
     . Running Compliance assessments
@@ -275,9 +229,8 @@ User: The user will be responsible for,
 
 User will not be able to modify the Framework content. 
 
+#### Technology Stack:
 
-
-Technology Stack:
 | Component           | Current Technology                    |
 | ------------------- | ------------------------------------- |
 | Language            | Python                                |
@@ -291,8 +244,8 @@ Technology Stack:
 | Architecture        | Retrieval-Augmented Generation (RAG)  |
 
 
-Current Status: The current implementation has reached a working end-to-end RAG compliance assessment pipeline.
+#### Current Status: The current implementation has reached a working end-to-end RAG compliance assessment pipeline.
 
-Note: Regulatory/framework and organization documents used during development and testing are not included in this repository.
+#### Note: Regulatory/framework and organization documents used during development and testing are not included in this repository.
 
 API keys and other environment-specific configuration are also excluded from version control.

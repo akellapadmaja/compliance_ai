@@ -202,7 +202,6 @@ Treat results as decision support, not as legal or regulatory conclusions.
 ## Roadmap
 
 * [ ] **LLM reliability:** structured output validation, stronger evidence grounding, controlled retries, further safeguards against unsupported conclusions
-* [ ] **Clause-level assessment:** assess a single clause or requirement without running a full assessment
 * [ ] **Framework change analysis:** compare versions (new, modified, unchanged, removed clauses) and flag requirements that need reassessment
 * [ ] **Evaluation:** a curated dataset to measure retrieval relevance, evidence coverage, extraction accuracy, assessment consistency, and unsupported-conclusion rate
 * [ ] **Scalability and deployment:** cloud deployment, monitoring, performance optimization

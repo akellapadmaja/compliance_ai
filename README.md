@@ -128,17 +128,17 @@ The prompts instruct the LLM to:
 
 ![Compliance AI Home Page](docs/images/home.png)
 
-### 2. User Dashboard
-
-![User Dashboard](docs/images/user-dashboard.png)
-
-### 3. Admin Dashboard
+### 2. Admin Dashboard
 
 ![Admin Dashboard](docs/images/admin-dashboard.png)
 
-### 4. Framework Upload and Review
+### 3. Framework Upload and Review
 
 ![Framework Upload](docs/images/upload-framework-review.png)
+
+### 4. User Dashboard
+
+![User Dashboard](docs/images/user-dashboard.png)
 
 ### 5. Analysis in Progress
 

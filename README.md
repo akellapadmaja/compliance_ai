@@ -122,80 +122,33 @@ The prompts instruct the LLM to:
 * **Requirement-level checkpointing:** Compliance analysis saves completed requirement results progressively, allowing interrupted runs to resume without repeating completed work.
 * **Content-based run identification:** Each analysis is assigned a SHA-256-based run ID derived from the framework ID and selected organization document content hashes. Matching content produces the same run identity, enabling safe checkpoint reuse when the document content matches.
 * **Checkpoint validation:** Saved checkpoints are validated against the selected document content hashes before previously completed results are reused.
+## Application Screenshots
 
+### 1. Home Page
 
+![Compliance AI Home Page](docs/images/home.png)
 
-\## Application Screenshots
-
-
-
-\### 1. Home Page
-
-
-
-
-
-![Compliance AI Home](docs/images/home.png)
-
-
-
-\### 2. Admin Dashboard
-
-
-
-
-
-![Admin Dashboard](docs/images/admin-dashboard.png)
-
-
-
-\### 3. Framework Upload and Review
-
-
-
-
-
-![Framework Upload and Review](docs/images/upload-framework-review.png)
-
-
-
-\### 4. User Dashboard
-
-
-
-
+### 2. User Dashboard
 
 ![User Dashboard](docs/images/user-dashboard.png)
 
+### 3. Admin Dashboard
 
+![Admin Dashboard](docs/images/admin-dashboard.png)
 
+### 4. Framework Upload and Review
 
+![Framework Upload](docs/images/upload-framework-review.png)
 
-\### 5. Analysis in Progress
+### 5. Analysis in Progress
 
+![Analysis in Progress](docs/images/analysis-in-progress.png)
 
-
-
-
-![Compliance Analysis in Progress](docs/images/analysis-in-progress.png)
-
-
-
-\### 6. Compliance Assessment Summary
-
-
-
-
+### 6. Assessment Summary
 
 ![Assessment Summary](docs/images/assessment-summary.png)
 
-
-
-\### 7. Requirement-Level Evidence
-
-
-
-
+### 7. Requirement Evidence
 
 ![Requirement Evidence](docs/images/requirement-evidence.png)
 

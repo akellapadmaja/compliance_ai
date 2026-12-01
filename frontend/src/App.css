@@ -1,0 +1,979 @@
+.logo {
+  position: absolute;
+  top: 20px;
+  left: 25px;
+  width: 180px;
+  height: auto;
+}
+
+body {
+  background-color: black;
+  color: white;
+}
+
+
+/* =========================
+   HOME / DASHBOARD
+   ========================= */
+
+.dashboard {
+  min-height: 100vh;
+  text-align: center;
+  padding-top: 150px;
+}
+
+.dashboard h1 {
+  font-size: 36px;
+  margin-bottom: 20px;
+  color: white;
+}
+
+.dashboard h2 {
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 400;
+  color: #bdbdbd;
+}
+
+.login-options {
+  margin-top: 40px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.login-options button {
+  padding: 10px 22px;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+
+/* =========================
+   LOGIN
+   ========================= */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-box {
+  width: 350px;
+  padding: 25px;
+  text-align: center;
+  background-color: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+}
+
+.login-box h1 {
+  font-size: 28px;
+  margin-bottom: 30px;
+  color: white;
+}
+
+.login-box input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-bottom: 18px;
+  font-size: 15px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.login-box input::placeholder {
+  color: #999;
+}
+
+.login-box button {
+  padding: 11px 30px;
+  font-size: 15px;
+  cursor: pointer;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.secondary-button {
+  margin-left: 10px;
+  padding: 11px 30px;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: transparent;
+  color: #bdbdbd;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+
+/* =========================
+   ADMIN DASHBOARD
+   ========================= */
+
+.admin-dashboard {
+  min-height: 100vh;
+  background-color: black;
+  color: white;
+}
+
+.admin-dashboard-content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-dashboard-content h1 {
+  font-size: 30px;
+  margin-bottom: 40px;
+}
+
+.admin-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 380px;
+}
+
+.admin-options button {
+  padding: 15px 20px;
+  font-size: 12px;
+  cursor: pointer;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.admin-options button:hover {
+  background-color: #333;
+}
+
+.admin-dashboard-content .secondary-button {
+  margin-top: 35px;
+}
+
+
+/* =========================
+   USER DASHBOARD
+   ========================= */
+
+.user-dashboard {
+  min-height: 100vh;
+  background-color: black;
+  color: white;
+  position: relative;
+}
+
+.user-dashboard-content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 50px;
+  box-sizing: border-box;
+}
+
+.user-dashboard-content h1 {
+  font-size: 28px;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+
+/* =========================
+   FRAMEWORK + DOCUMENT ROW
+   ========================= */
+
+.workflow-row {
+  width: 75%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 20px;
+}
+
+
+/* Framework */
+
+.framework-section {
+  width: 75%;
+  text-align: left;
+}
+
+.framework-section h2 {
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.framework-select {
+  width: 350px;
+  padding: 8px 15px;
+  font-size: 15px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+
+/* =========================
+   DOCUMENT UPLOAD
+   ========================= */
+
+.document-section {
+  width: 45%;
+  text-align: left;
+}
+
+.document-section h2 {
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 15px;
+}
+
+
+/* Browse + Upload */
+
+.upload-row {
+  display: flex;
+  width: 380px;
+
+}
+
+.browse-files-button {
+  flex: 1;
+  padding: 8px 15px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 3px 0 0 6px;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.browse-files-button:hover {
+  background-color: #333;
+}
+
+.browse-files-button input {
+  display: none;
+}
+
+.upload-documents-button {
+  width: 120px;
+  height: 35px;
+  padding: 8px 15px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.upload-documents-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.upload-documents-button:hover:not(:disabled) {
+  background-color: #333;
+}
+
+
+/* =========================
+   SELECTED DOCUMENTS
+   ========================= */
+
+.selected-documents {
+  margin-top: 20px;
+}
+
+.selected-documents h3 {
+  font-size: 15px;
+  font-weight: 400;
+  margin-bottom: 10px;
+  color: #bdbdbd;
+}
+
+.selected-document {
+  font-size: 13px;
+  color: #ddd;
+  margin-bottom: 6px;
+}
+
+
+/* =========================
+   COMPLIANCE ANALYSIS
+   ========================= */
+
+.analysis-button {
+  margin-top: 55px;
+  padding: 13px 30px;
+  font-size: 15px;
+  cursor: pointer;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.analysis-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.analysis-button:hover:not(:disabled) {
+  background-color: #333;
+}
+
+
+/* =========================
+   LOGOUT
+   ========================= */
+
+.dashboard-logout {
+  position: absolute;
+  top: 25px;
+  right: 30px;
+  padding: 10px 22px;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: transparent;
+  color: #bdbdbd;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.dashboard-logout:hover {
+  background-color: #222;
+  color: white;
+}
+
+/* =========================
+   FRAMEWORK UPLOAD
+   ========================= */
+
+.framework-upload-page {
+  min-height: 100vh;
+  background-color: black;
+  color: white;
+  position: relative;
+}
+
+.framework-upload-content {
+  width: 85%;
+  margin: 0 auto;
+  padding-top: 80px;
+  padding-bottom: 60px;
+}
+
+.framework-upload-content h1 {
+  text-align: center;
+  font-size: 15px;
+  margin-bottom: 30px;
+}
+
+
+/* Framework Details */
+
+.framework-details {
+  display: flex;
+  gap: 60px;
+  align-items: flex-start;
+  margin-bottom: 30px;
+}
+
+.framework-field {
+  width: 450px;
+}
+
+.framework-field label {
+  display: block;
+  font-size: 14.5px;
+  margin-bottom: 5px;
+  color: #bdbdbd;
+}
+
+.framework-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font-size: 14px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.framework-field input::placeholder {
+  color: #888;
+}
+
+
+/* Framework File */
+
+.framework-file-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 50px;
+}
+
+.browse-framework-button {
+  padding: 8px 15px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.browse-framework-button:hover {
+  background-color: #333;
+}
+
+.browse-framework-button input {
+  display: none;
+}
+
+.extract-button {
+  padding: 11px 22px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.extract-button:hover {
+  background-color: #333;
+}
+
+
+/* Requirements */
+
+.requirements-section {
+  width: 100%;
+}
+
+.requirements-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.requirements-header h2 {
+  font-size: 21px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.bulk-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.bulk-actions button {
+  padding: 9px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.bulk-actions button:hover {
+  background-color: #333;
+}
+
+
+/* Requirement Card */
+
+.requirement-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+
+  padding: 22px 25px;
+  margin-bottom: 15px;
+
+  background-color: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+}
+
+.requirement-content {
+  flex: 1;
+}
+
+.requirement-title {
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.requirement-clause {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+.requirement-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #d0d0d0;
+}
+
+
+/* Individual Accept / Reject */
+
+.requirement-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.requirement-actions button {
+  padding: 9px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.requirement-actions button:hover {
+  background-color: #333;
+}
+
+
+/* Bottom */
+
+/* Bottom Actions */
+
+.framework-bottom-actions {
+  margin-top: 35px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.framework-bottom-actions button {
+  width: 170px;
+  height: 46px;
+  padding: 0;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid #555;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.publish-button {
+  background-color: #222;
+  color: white;
+}
+
+.publish-button:hover:not(:disabled) {
+  background-color: #333;
+}
+
+.publish-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.framework-bottom-actions .secondary-button {
+  margin-left: 0;
+  background-color: transparent;
+  color: #bdbdbd;
+}
+
+.framework-bottom-actions .secondary-button:hover {
+  background-color: #222;
+  color: white;
+}
+
+
+/* Selected Accept / Reject */
+
+.requirement-actions .decision-button.accepted {
+  background-color: #1f5f35;
+  border-color: #3c8f5a;
+  color: white;
+}
+
+.requirement-actions .decision-button.rejected {
+  background-color: #6b2525;
+  border-color: #a94a4a;
+  color: white;
+}
+
+.requirement-actions .decision-button.accepted:hover {
+  background-color: #287744;
+}
+
+.requirement-actions .decision-button.rejected:hover {
+  background-color: #803030;
+}
+
+.version-browse-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.version-browse-row input[type="text"] {
+  width: 100px;
+}
+
+/* =========================
+   VERSION MANAGEMENT
+   ========================= */
+
+.version-management-page {
+  min-height: 100vh;
+  background-color: black;
+  color: white;
+  position: relative;
+}
+
+.version-management-content {
+  width: 65%;
+  margin: 0 auto;
+  padding-top: 50px;
+  padding-bottom: 60px;
+  box-sizing: border-box;
+}
+
+.version-management-content h1 {
+  text-align: center;
+  font-size: 25px;
+  margin-bottom: 35px;
+}
+
+.framework-list-section {
+  width: 100%;
+  text-align: left;
+}
+
+.framework-list-section h2 {
+  font-size: 16.5px;
+  font-weight: 400;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.framework-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #111;
+  border: 1px solid #333;
+}
+
+.framework-table th,
+.framework-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #333;
+  font-size: 14px;
+}
+
+.framework-table th {
+  color: #bdbdbd;
+  font-weight: 400;
+  background-color: #181818;
+}
+
+.framework-table td {
+  color: #ddd;
+}
+
+.framework-table tr:last-child td {
+  border-bottom: none;
+}
+
+.status-select {
+  width: 150px;
+  padding: 9px 12px;
+  font-size: 13px;
+  background-color: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.status-select:hover {
+  background-color: #333;
+}
+
+.status-select:focus {
+  outline: none;
+  border-color: #777;
+}
+
+.version-management-bottom {
+  margin-top: 40px;
+  text-align: center;
+}
+
+
+.compliance-report {
+  width: 90%;
+  margin: 50px auto 60px auto;
+  padding-bottom: 60px;
+  box-sizing: border-box;
+}
+
+.compliance-report h2 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.compliance-report h3 {
+  margin-top: 35px;
+  margin-bottom: 20px;
+}
+
+.compliance-summary {
+  width: 100%;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.summary-card {
+  background: #181818;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 18px 25px;
+  text-align: center;
+}
+
+.summary-card span {
+  display: block;
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.summary-card strong {
+  font-size: 16px;
+}
+
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.filter-button {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #222;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+
+.filter-button:hover {
+  background: #333;
+}
+
+.filter-button.active {
+  background: #444;
+}
+
+.result-card {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  border: 1px solid #555;
+}
+
+.matched-evidence {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #333;
+}
+
+.evidence-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-strat;
+  padding: 10px 0;
+  border-bottom: 1px solid #333;
+  gap: 6px;
+}
+
+.evidence-link {
+  background: none;
+  border: none;
+  color: #7db7ff;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+.evidence-panel {
+  position: fixed;
+  top: 0vh;
+  right: 0;
+  width: 580px;
+  height: 100vh;
+  background: #CFCFCF;
+  color: #111;
+  border-left: 3px solid #666;
+  z-index: 1000;
+  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+}
+
+.evidence-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px;
+  border-bottom: 1px solid #ddd;
+}
+
+.evidence-close {
+  background: none;
+  border: none;
+  color: #111;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.evidence-panel-content {
+  padding: 20px;
+  overflow-y: auto;
+  height: calc(90vh - 80px);
+  box-sizing: border-box;
+}
+
+.evidence-context {
+  padding: 15px;
+  background: #40464D;
+  border: 1px solid #ddd;
+  color: white;
+  border-radius: 6px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+.analysis-status {
+  margin-top: 20px;
+  text-align: center;
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 40px;
+}
+
+
+.hourglass {
+  display: inline-block;
+  margin-right: 8px;
+  color: #ff9800;
+  animation: flipHourglass 2.0s linear infinite;
+}
+
+@keyframes flipHourglass {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.previous-reports {
+  text-align: left;
+  width: 100%;
+  padding-left: 55px;
+}
+
+.reports-table {
+  width: 70%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.reports-table th,
+.reports-table td {
+  padding: 12px 16px;
+  border: 1px solid #444;
+}
+
+.reports-table th {
+  font-weight: bold;
+}
+
+.report-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.report-documents {
+  flex: 1;
+}
+
+.report-analysis-date {
+  flex: 0 0 auto;
+  margin-left: 40px;
+  margin-top: 30px;
+  text-align: left;
+  padding-right: 90px;
+}

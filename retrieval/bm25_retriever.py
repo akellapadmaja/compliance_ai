@@ -11,7 +11,9 @@ class BM25Retriever:
     def retrieve(
             self,
             query,
-            top_k=None
+            top_k=None,
+            source=Config.ORGANIZATION_SOURCE,
+            document_ids=None
     ):
 
         if top_k is None:
@@ -19,5 +21,7 @@ class BM25Retriever:
 
         return self.bm25_store.keyword_search(
             query,
-            top_k
+            top_k,
+            source,
+            document_ids
         )

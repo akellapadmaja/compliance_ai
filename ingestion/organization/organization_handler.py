@@ -21,16 +21,29 @@ class OrganizationHandler:
         self.vector_store = ChromaStore()
         self.bm25_store = BM25Store()
 
-    def process(self, file_paths: list):
+    def process(self, file_paths: list, document_names: list = None, document_ids: list =None):
         """
         Process one or more organization documents
         and store them in ChromaDB.
         """
-        print(">>> NEW ORGANIZATION HANDLER LOADED <<<")
-        
-        for file_path in file_paths:
+        #print(">>> NEW ORGANIZATION HANDLER LOADED <<<")
 
-            print(f"\nProcessing : {os.path.basename(file_path)}")
+        if document_names is None:
+            document_names = [
+                os.path.basename(path)
+                for path in file_paths
+            ]
+
+        for index, (file_path, original_name) in enumerate(
+            zip(file_paths, document_names)
+        ):
+            document_id = (
+                document_ids[index]
+                if document_ids is not None
+                else None
+            )
+
+            #print(f"\nProcessing : {os.path.basename(file_path)}")
 
             text = self.reader.read(file_path)
 
@@ -38,9 +51,9 @@ class OrganizationHandler:
 
             chunks = self.chunk_manager.create_chunks(clean_text)
 
-            print(f"Chunks Created : {len(chunks)}")
+            #print(f"Chunks Created : {len(chunks)}")
 
-            document_name = os.path.basename(file_path)
+            document_name = original_name
 
             ids = []
             texts = []
@@ -48,16 +61,19 @@ class OrganizationHandler:
 
             for chunk in chunks:
 
-                ids.append(f"{document_name}_{chunk['chunk_id']}")
+                ids.append(
+                    f"document_{document_id}_chunk_{chunk['chunk_id']}"
+                )
 
                 texts.append(chunk["text"])
 
                 metadata.append({
 
+                    "document_id": document_id,
                     "document_name": document_name,
                     "chunk_id": chunk["chunk_id"],
-                    "source": Config.ORGANIZATION_SOURCE
-
+                    "source": Config.ORGANIZATION_SOURCE,
+                    "source_reference": chunk["text"][:200]
                 })
 
             embeddings = self.embedding.embed_documents(texts)
@@ -78,4 +94,4 @@ class OrganizationHandler:
                 metadatas=metadata
 
             )
-            print(f"{document_name} indexed successfully.")
+            #print(f"{document_name} indexed successfully.")

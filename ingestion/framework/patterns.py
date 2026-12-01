@@ -1,10 +1,14 @@
 import re
 
 HEADING_PATTERNS = [
+    re.compile(
+    r'^(?P<id>\d+(?:\.\d+)*)\.?[ \t]+(?P<title>.+)$',
+    re.MULTILINE
+    ),
 
     re.compile(
-        r'^(?P<id>\d+(?:\.\d+)+)\s+(?P<title>.+)$',
-        re.MULTILINE
+    r'^(?P<id>[IVXLCDM]+(?:\.\d+)*)\.?[ \t]+(?P<title>.+)$',
+    re.MULTILINE
     ),
 
     re.compile(

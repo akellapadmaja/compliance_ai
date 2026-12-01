@@ -1,6 +1,7 @@
 from prompts.prompt_builder import PromptBuilder
 from llm.llm_factory import LLMFactory
 from utils.json_parser import extract_json
+from storage.checkpoint_store import CheckpointStore
 
 
 class ComplianceAnalyzer:
@@ -9,15 +10,49 @@ class ComplianceAnalyzer:
 
         self.llm = LLMFactory.get_llm()
         self.prompt_builder = PromptBuilder()
+        self.checkpoint_store = CheckpointStore()
 
     def analyze(
             self,
             requirement: dict,
-            evidence: list
-    ) -> dict:
-        """
-        Analyze one requirement against retrieved evidence.
-        """
+            evidence: list,
+            run_id: str = "compliance_analysis",
+            document_ids: list = None
+    ) -> dict:   #analyze one requirement against retrieved evidence with checkpoint
+
+        checkpoint = self.checkpoint_store.load(run_id)
+
+        if checkpoint is None:
+            checkpoint = {
+                "run_id": run_id,
+                "results": {}
+            }
+
+        else:
+            if "results" not in checkpoint:
+                checkpoint = {
+                    "run_id": run_id,
+                    "results": {}
+                }
+
+        results = checkpoint.get(
+            "results",
+            {}
+        )
+        requirement_key = (
+            f"{requirement['clause_id']}::"
+            f"{requirement['requirement']}"
+        )
+
+        if requirement_key in results:
+
+            print(
+                f"Skipping requirement "
+                f"{requirement['clause_id']} "
+                f"(already analyzed)."
+            )
+
+            return results[requirement_key]
 
         prompt = self.prompt_builder.build_compliance_prompt(
             requirement,
@@ -60,6 +95,72 @@ class ComplianceAnalyzer:
 
             else:
                 result = result[0]
+
+        # Restore source metadata from retrieved evidence
+        if result.get("matched_evidence"):
+
+            for matched in result["matched_evidence"]:
+
+                matched_source = None
+
+                # First try document + chunk ID
+                if matched.get("document") and matched.get("chunk_id"):
+
+                    for source in evidence:
+
+                        if (
+                            matched.get("document")
+                            == source["metadata"]["document_name"]
+                            and
+                            str(matched.get("chunk_id"))
+                            == str(source["metadata"]["chunk_id"])
+                        ):
+                            matched_source = source
+                            break
+
+                # Fallback to document + exact text
+                if matched_source is None:
+
+                    for source in evidence:
+
+                        if (
+                            matched.get("document")
+                            == source["metadata"]["document_name"]
+                            and
+                            matched.get("text", "").strip()
+                            == source["text"].strip()
+                        ):
+                            matched_source = source
+                            break
+
+                if matched_source:
+
+                    matched["chunk_id"] = (
+                        matched_source["metadata"]["chunk_id"]
+                    )
+
+                    matched["source_reference"] = (
+                        matched_source["metadata"].get(
+                            "source_reference",
+                            ""
+                        )
+                    )
+                    break
+
+
+        results[requirement_key] = result
+
+        checkpoint["results"] = results
+
+        self.checkpoint_store.save(
+            run_id,
+            checkpoint
+        )
+
+        print(
+            f"Checkpoint saved for requirement "
+            f"{requirement['clause_id']}."
+        )
 
         return result
 

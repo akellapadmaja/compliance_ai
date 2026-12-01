@@ -12,7 +12,7 @@ class HybridRetriever:
         self.bm25_retriever = BM25Retriever()
         self.reranker = Reranker()
 
-    def retrieve(self, query, top_k=None):
+    def retrieve(self, query, top_k=None, source=Config.ORGANIZATION_SOURCE, document_ids=None):
 
         if top_k is None:
             top_k = Config.TOP_K
@@ -22,12 +22,16 @@ class HybridRetriever:
 
         vector_results = self.vector_retriever.retrieve(
         query,
-        candidate_k
+        candidate_k,
+        source,
+        document_ids
         )
 
         bm25_results = self.bm25_retriever.retrieve(
         query,
-        candidate_k
+        candidate_k,
+        source,
+        document_ids
         )
 
         print(
@@ -110,7 +114,8 @@ class HybridRetriever:
 
             print("Text:")
             print("-" * 80)
-            print(result["text"])
+            #print(result["text"])
+            print(result["text"].encode("utf-8", errors="replace").decode("utf-8"))
             print("-" * 80)
 
         return final_results
@@ -179,7 +184,8 @@ class HybridRetriever:
 
             print("Text:")
             print("-" * 80)
-            print(result["text"])
+            #print(result["text"])
+            print(result["text"].encode("utf-8", errors="replace").decode("utf-8"))
             print("-" * 80)
 
         return final_results

@@ -45,12 +45,41 @@ class ChromaStore(BaseVectorStore):
     def similarity_search(
             self,
             query_embedding,
-            top_k=Config.TOP_K
+            top_k=Config.TOP_K,
+            source=None,
+            document_ids=None
     ):
+        query_kwargs = {
+            "query_embeddings": [query_embedding.tolist()],
+            "n_results": top_k
+        }
 
-        results = self.collection.query(
-            query_embeddings=[query_embedding.tolist()],
-            n_results=top_k
-        )
+        if source and document_ids:
+            query_kwargs["where"] = {
+                "$and": [
+                    {
+                        "source": source
+                    },
+                    {
+                        "document_id": {
+                            "$in": document_ids
+                        }
+                    }
+                ]
+            }
+
+        elif source:
+            query_kwargs["where"] = {
+                "source": source
+            }
+
+        elif document_ids:
+            query_kwargs["where"] = {
+                "document_id": {
+                    "$in": document_ids
+                }
+            }
+
+        results = self.collection.query(**query_kwargs)
 
         return results

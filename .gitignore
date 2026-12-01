@@ -1,25 +1,44 @@
+﻿# Python virtual environments
 .venv/
 venv/
 env/
 
-__pycache__
-*.pyc
-*.pyo
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
 
+# Environment variables and secrets
 .env
 .env.*
 
-vectordb/
-
+# IDE settings
 .vscode/
 .idea/
 
+# Frontend dependencies and build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Local vector database
+vectordb/
+
+# Local data and uploaded documents
+data/
 *.pdf
 *.docx
 
-data/
-
 # Generated storage files
 storage/*_repository.json
-storage/Backup_repository.json
 storage/bm25_index.pkl
+storage/checkpoints/
+storage/frameworks/
+
+# Temporary files and backups
+temp_framework.pdf
+*.tmp
+cleanup_backup/
+all_main_files.txt

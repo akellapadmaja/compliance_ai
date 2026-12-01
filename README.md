@@ -1,251 +1,264 @@
 # Compliance AI
 
-## Project Overview
+**RAG-based regulatory compliance assessment: check internal policies against regulatory frameworks, with reasoning and supporting evidence for every requirement.**
 
-Compliance AI is a Retrieval-Augmented Generation (RAG) based system designed to assess an organization's internal documents against regulatory/framework requirements.
+![Status](https://img.shields.io/badge/status-working%20prototype-blue) ![Python](https://img.shields.io/badge/python-3.x-3776AB) ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688) ![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61DAFB)
 
-The current implementation provides an end-to-end pipeline that:
+Compliance AI assesses an organization's policy and procedure documents against the requirements of a regulatory framework. It extracts requirements from the framework, retrieves the most relevant evidence from the organization's documents, and uses an LLM to produce a requirement-level compliance status with reasoning and the evidence behind it.
 
-- Reads a framework document
-- Identifies clauses from the framework
-- Extracts explicit compliance requirements
-- Generates embeddings for organization document chunks
-- Stores embeddings in ChromaDB
-- Retrieves relevant organizational evidence for individual requirements
-- Uses an LLM to evaluate the requirement against the retrieved evidence
-- Produces a compliance status, reasoning, and matched evidence
+Built as an AI/ML internship project and implemented as a working end-to-end prototype.
 
-The current implementation is a working prototype and is being developed further toward a production-oriented Compliance AI solution.
+\---
 
----
+## Table of Contents
 
-## Current Architecture
+* [Why this project](#why-this-project)
+* [How it works](#how-it-works)
+* [Key features](#key-features)
+* [Retrieval pipeline](#retrieval-pipeline)
+* [Evidence-grounded assessment](#evidence-grounded-assessment)
+* [Efficiency and recovery](#efficiency-and-recovery)
+* [Application Screenshots](#application-screenshots)
+* [Tech stack](#tech-stack)
+* [Storage](#storage)
+* [Prototype validation](#prototype-validation)
+* [Limitations](#limitations)
+* [Roadmap](#roadmap)
+* [Disclaimer](#disclaimer)
+* [Repository note](#repository-note)
 
-The current system is divided into two major pipelines:
+\---
 
-### 1. Framework Ingestion Pipeline
+## Why this project
 
-#### Framework Document -> Document Reading -> Clause Extraction -> Requirement Extraction -> Framework Requirements ####
+Compliance reviews are largely manual. Reviewers read a framework, identify each requirement, find the matching evidence across several policy documents, compare, and write up the gaps. This is slow, and gets harder as frameworks grow to hundreds of clauses and organizations maintain many policy documents.
 
-Clauses are identified using pattern-based extraction for structures such as:
+Compliance AI automates the repetitive parts of that workflow so reviewers can spend their time validating results rather than searching for evidence.
 
-##### . Section
-##### . Clause
-##### . Chapter
-##### . Article
-##### . Annex
-##### . Annexure
-##### . Appendix
-##### . Schedule
-##### . Numbered clauses
+## How it works
 
-The extracted clauses are then passed to an LLM to identify explicit compliance requirements.
+```mermaid
+flowchart LR
+    subgraph A["1. Framework ingestion"]
+        F["Framework document"] --> C["Clause extraction"] --> R["Requirement extraction"] --> FR[("Framework repository")]
+    end
 
-### 2. Organization Document and Retrieval Pipeline
+    subgraph B["2. Organization documents"]
+        O["Policy documents"] --> CH["Chunking"] --> E["Embeddings"] --> H["Hybrid retrieval"] --> RR["Reranking"]
+    end
 
-#### Organization Documents -> Document Reading / Cleaning -> Chunking -> BGE Embeddings -> ChromaDB -> Semantic Retrieval -> Distance Threshold Filtering -> Relevant Evidence -> LLM Compliance Analysis -> Compliance Result
+    subgraph C2["3. Assessment"]
+        Q["Requirement"] --> EV["Evidence selection"] --> L["LLM assessment"] --> OUT["Status + reasoning + evidence"]
+    end
 
-For each framework requirement, the system retrieves the most relevant organization document chunks and provides only the relevant evidence to the LLM for assessment.
+    FR --> Q
+    RR --> EV
+```
 
+1. **Ingest** a regulatory framework, extract its clauses, and pull out explicit compliance requirements.
+2. **Process** the organization's policy documents: extract, clean, chunk, and embed them.
+3. **Retrieve** evidence for each requirement using hybrid search followed by reranking.
+4. **Assess** each requirement with an LLM, using only the retrieved evidence.
+5. **Report** the status, reasoning, and supporting evidence per requirement.
 
-### Current Implementation:
+## Key features
 
-#### 1.Framework Clause Extraction
+### Framework ingestion and management
 
-Framework clauses are currently identified using regular-expression based patterns.
-This approach was selected because regulatory/framework documents commonly contain identifiable structural markers. Pattern-based extraction provides a deterministic first stage for identifying the framework structure without relying entirely on an LLM.
+* Pattern-based clause detection covering sections, clauses, chapters, articles, annexes, annexures, appendices, schedules, and numbered clauses.
+* LLM-based extraction of explicit compliance requirements, stored with clause metadata.
+* Central framework repository with publishing, version tracking, and active and historical versions.
+* Admin-controlled framework management; users select from approved frameworks.
 
-#### 2. Requirement Extraction:
+### Organization document processing
 
-After clause extraction, each clause is sent to the LLM with instructions to identify explicit compliance requirements. 
-The requirement extraction prompt instructs the model to:
+* Upload, text extraction, and cleaning.
+* Recursive text chunking with metadata preserved.
+* Embedding generation and persistent vector storage.
 
-. Extract every explicit compliance requirement
-. Keep one requirement per object
-. Avoid merging separate requirements
-. Ignore explanations and informative text
-. Return structured JSON
+### Assessment output
 
-The extracted requirements are associated with their corresponding:
+For every requirement the system returns a **status**, the **reasoning**, and the **matched evidence**.
 
-. Clause ID
-. Clause title
-. Requirement text
+|Status|Meaning|
+|-|-|
+|Compliant|Evidence fully addresses the requirement|
+|Partially Compliant|Evidence addresses part of the requirement|
+|Non-Compliant|Evidence shows the requirement is not met|
+|Insufficient Evidence|Not enough evidence to make a confident call|
+|Not Applicable|Requirement does not apply|
 
-#### 3. Embedding Model:
+### Interfaces
 
-The current embedding model is BAAI/bge-base-en-v1.5
-It is implemented using the sentence-transformers library. The model is used to generate embeddings for organization document chunks and user/query text.
+|Role|Can do|
+|-|-|
+|**Admin**|Upload and publish frameworks, maintain versions, manage repository data|
+|**User**|Select an approved framework, upload organization documents, run assessments, view reports, review requirement-level results and evidence|
 
-Embeddings are normalized before storage and retrieval.
+## Retrieval pipeline
 
-#### - Why BGE?
+Regulators and organizations rarely use identical wording, but exact terms and identifiers still matter. The pipeline combines both signals:
 
-The project requires semantic similarity rather than relying only on exact keyword matching.
+1. **Query:** the extracted requirement is the retrieval query.
+2. **Semantic search:** the query is embedded with BGE and matched against organization chunks.
+3. **Keyword search:** BM25 retrieves candidates on exact term relevance.
+4. **Hybrid ranking:** the two rankings are merged with Reciprocal Rank Fusion (RRF).
+5. **Reranking:** a cross-encoder rescores candidates on requirement-to-chunk relevance.
+6. **Evidence selection:** the best evidence is passed to the compliance analyzer.
+7. **Assessment:** the LLM evaluates the requirement against that evidence.
 
-For example, a framework requirement may use different terminology from an organization's policy document while expressing a related concept. Semantic embeddings allow the system to identify such conceptual similarity. Keyword-only retrieval is planned as a future enhancement through hybrid search.
+## Evidence-grounded assessment
 
-#### 4. Vector Database:
+The prompts instruct the LLM to:
 
-The current vector database is: ChromaDB
-ChromaDB is configured using its persistent local client. ChromaDB was selected for the current prototype because, 
-    . It is simple to integrate with Python
-    . It supports vector similarity search
-    . It provides persistent local storage
-    . It does not require an external vector database service for the prototype
-    . It avoids additional API/service costs during development
-    . It allows the retrieval architecture to be developed locally
+* use **only** the supplied evidence, with no outside knowledge or unsupported assumptions;
+* assess the specific requirement, including its qualifiers;
+* cite the evidence that supports the conclusion;
+* return *Insufficient Evidence* when the documents do not support a confident answer.
 
-Potential production alternatives include managed vector databases such as Pinecone, cloud-native vector storage options depending on scalability, security and organizational requirements.
+## Efficiency and recovery
 
-#### 5. Retrieval:
+* **Resumable requirement extraction:** retries skip runs that already succeeded and restart from the point of failure, avoiding unnecessary LLM calls.
+* **Requirement-level checkpointing:** Compliance analysis saves completed requirement results progressively, allowing interrupted runs to resume without repeating completed work.
+* **Content-based run identification:** Each analysis is assigned a SHA-256-based run ID derived from the framework ID and selected organization document content hashes. Matching content produces the same run identity, enabling safe checkpoint reuse when the document content matches.
+* **Checkpoint validation:** Saved checkpoints are validated against the selected document content hashes before previously completed results are reused.
 
-The current retrieval implementation uses semantic vector similarity.
 
-#### Requirement -> Requirement Embedding -> ChromaDB Similarity Search -> Top-K Organization Chunks -> Distance Threshold -> Relevant Evidence
 
-The current configuration retrieves the top 5 candidates. A distance threshold is then applied so that retrieved chunks that are not sufficiently similar are excluded before being sent to the LLM. This was introduced because simply sending a fixed number of top-K chunks to the LLM can result in unrelated evidence being considered during compliance analysis.
+\## Application Screenshots
 
-#### 6. Compliance Analysis:
 
-The compliance analyzer compares one framework requirement against the retrieved organization evidence.
 
-The LLM is instructed to:
+\### 1. Home Page
 
-. Use only the supplied organization evidence
-. Avoid outside knowledge
-. Avoid assumptions
-. Ignore unrelated evidence
-. Evaluate evidence against the specific requirement
-. Verify qualifiers and conditions explicitly
 
-The current output structure contains:
 
-{
-    "status": "",
-    "reason": "",
-    "matched_evidence": []
-}
 
-And supported compliance statuses include:
- . Compliant
- . Partially Compliant
- . Non-Compliant
- . Insufficient Evidence
- . Not Applicable
 
+![Compliance AI Home](docs/images/home.png)
 
- Prototype Validation:
 
- The current pipeline has been tested using:
 
-    . A fictional RBI-style framework document
-    . Multiple organization policy documents
-    . Multiple framework clauses and requirements
+\### 2. Admin Dashboard
 
-The prototype successfully performs the complete flow from framework ingestion through requirement extraction, organization document indexing, semantic retrieval, evidence filtering, and LLM-based compliance assessment.
 
-The system has demonstrated different outcomes such as:
 
-    . Compliant
-    . Partially Compliant
-    . Insufficient Evidence
 
-The distance threshold also prevents low-relevance organization chunks from being passed to the LLM.
 
-#### Current Challenges:
+![Admin Dashboard](docs/images/admin-dashboard.png)
 
-#### 1. Evidence Grounding:
-The LLM can occasionally introduce information that is not directly relevant to the retrieved evidence. Further prompt refinement and stronger evidence-grounding mechanisms are required to ensure that compliance decisions are based strictly on the supplied organization evidence.
 
-#### 2. Semantic Search Only:
-The current retrieval implementation uses semantic similarity. Some compliance requirements may contain important exact terms, identifiers, or phrases where keyword matching can be valuable.Hybrid search combining semantic and keyword retrieval is therefore planned.
 
-#### 3. Repeated Framework Requirement Extraction:
-Currently, framework requirements can be extracted during processing runs. However, regulatory frameworks generally remain stable for a period while organization documents may change more frequently. Repeatedly extracting the same framework requirements can result in unnecessary LLM calls and increased latency. A persistent framework repository is therefore planned.
+\### 3. Framework Upload and Review
 
-### Planned Architecture Enhancements:
 
-#### 1. Framework Repository:
-The framework will become controlled system data rather than being uploaded by every user. and the framework repository will act as the controlled source of truth for approved framework requirements.
 
-#### 2. Framework Versioning:
-Frameworks may change over time. Instead of reprocessing an entire framework every time a new version is received, future versions will be compared with the previous version.
 
-The system will identify:
 
-    . New clauses
-    . Modified clauses
-    . Unchanged clauses
-    . Removed clauses
+![Framework Upload and Review](docs/images/upload-framework-review.png)
 
-Only affected requirements would need to be reprocessed where appropriate. This can reduce unnecessary LLM calls and improve processing efficiency.
 
-#### 3. Hybrid Search:
-The current implementation uses semantic search.
-Future retrieval will combine: Semantic Search + Keyword Search -> Hybrid Retrieval
-This is intended to improve retrieval when both conceptual similarity and exact terminology are important.
 
-#### 4. Improved LLM Reliability:
-Future improvements will include:
+\### 4. User Dashboard
 
-    . More reliable structured output
-    . Better requirement extraction prompts
-    . Controlled retry handling
-    . Stronger evidence-grounding instructions
-    . Improved validation of LLM responses
 
-The objective is to reduce hallucination and ensure that compliance conclusions remain evidence-based.
 
-### Planned User Experience:
 
-The final system is planned to support different user modes rather than requiring every user to perform a complete document comparison.
 
-#### Mode 1: Full Compliance Assessment:
-This mode provides an overall compliance assessment /report
+![User Dashboard](docs/images/user-dashboard.png)
 
-#### Mode 2: Clause-Level Assesement:
-A user may want to assess only a particular framework clause instead of running a complete assessment. This allows users to ask questions such as: Does our organization comply with this particular requirement?
 
-#### Mode 3: Framework Q&A:
-The system will also support questions about the framework itself without performing a compliance comparison. For Example, What does the framework require regarding customer due diligence?
-This mode is intended to make the framework easier to understand and navigate.
 
-### Planned ADMIN and USER Model:
-The framework document is planned to be controlled by an administrator.
 
-##### Administrator: The Administrator will be responsibile for,
-    . Uploading Frameworks
-    . Managing Framework versions
-    . Maintaining Framework Repository
 
-##### User: The user will be responsible for,
-    . Selecting an approved framework
-    . Uploading organization documents
-    . Running Compliance assessments
-    . Performing Clause Level assessments
-    . Asking Framework related questions
-    . Viewing Compliance reports
+\### 5. Analysis in Progress
 
-User will not be able to modify the Framework content. 
 
-#### Technology Stack:
 
-| Component           | Current Technology                    |
-| ------------------- | ------------------------------------- |
-| Language            | Python                                |
-| Document Processing | PyPDF / document processing libraries |
-| Chunking            | Recursive chunking                    |
-| Embeddings          | BAAI/bge-base-en-v1.5                 |
-| Embedding Library   | Sentence Transformers                 |
-| Vector Database     | ChromaDB                              |
-| Retrieval           | Semantic similarity search            |
-| LLM                 | Groq / Llama 3.1 8B Instant           |
-| Architecture        | Retrieval-Augmented Generation (RAG)  |
 
 
-#### Current Status: The current implementation has reached a working end-to-end RAG compliance assessment pipeline.
+![Compliance Analysis in Progress](docs/images/analysis-in-progress.png)
 
-#### Note: Regulatory/framework and organization documents used during development and testing are not included in this repository.
 
-API keys and other environment-specific configuration are also excluded from version control.
+
+\### 6. Compliance Assessment Summary
+
+
+
+
+
+![Assessment Summary](docs/images/assessment-summary.png)
+
+
+
+\### 7. Requirement-Level Evidence
+
+
+
+
+
+![Requirement Evidence](docs/images/requirement-evidence.png)
+
+
+
+## Tech stack
+
+|Component|Technology|
+|-|-|
+|Language|Python|
+|Backend API|FastAPI, served with Uvicorn|
+|Frontend|React, Vite|
+|Database / ORM|PostgreSQL, SQLAlchemy|
+|Document processing|PyMuPDF and related libraries|
+|Chunking|Recursive character text splitting|
+|Embeddings|`BAAI/bge-base-en-v1.5` via Sentence Transformers|
+|Vector database|ChromaDB|
+|Keyword retrieval|BM25|
+|Rank fusion|Reciprocal Rank Fusion (RRF)|
+|Reranking|Cross-encoder|
+|LLM|Groq API|
+|Document storage|Azure Blob Storage|
+|Checkpointing|Persistent checkpoint files|
+
+## Storage
+
+|Store|Holds|
+|-|-|
+|**PostgreSQL**|Frameworks, versions, requirements, assessment records, report data|
+|**ChromaDB**|Embedded organization document chunks for semantic retrieval|
+|**Azure Blob Storage**|Uploaded organization documents|
+
+## Prototype validation
+
+The full workflow has been tested end to end: framework ingestion, clause and requirement extraction, publishing and version management, document upload and processing, embedding, hybrid retrieval, reranking, LLM assessment, report generation, and retrieval of saved reports. Both the Admin and User interfaces were exercised.
+
+The prototype produced all of the main outcomes: Compliant, Partially Compliant, Non-Compliant, and Insufficient Evidence.
+
+## Limitations
+
+This is a working prototype. It does not replace professional compliance review or regulatory interpretation.
+
+* LLM assessments need human validation.
+* Retrieved evidence may miss wider context.
+* Results depend on document formatting, extraction quality, and completeness.
+* Framework interpretation can require domain expertise.
+* Further evaluation is needed before any production or enterprise use.
+
+Treat results as decision support, not as legal or regulatory conclusions.
+
+## Roadmap
+
+* [ ] **LLM reliability:** structured output validation, stronger evidence grounding, controlled retries, further safeguards against unsupported conclusions
+* [ ] **Clause-level assessment:** assess a single clause or requirement without running a full assessment
+* [ ] **Framework change analysis:** compare versions (new, modified, unchanged, removed clauses) and flag requirements that need reassessment
+* [ ] **Evaluation:** a curated dataset to measure retrieval relevance, evidence coverage, extraction accuracy, assessment consistency, and unsupported-conclusion rate
+* [ ] **Scalability and deployment:** cloud deployment, monitoring, performance optimization
+* [ ] **Security:** authentication and authorization, role-based access control, audit logging, secure document handling
+
+## Disclaimer
+
+Compliance AI is an AI-assisted prototype for research, learning, and decision-support purposes. Its output is not legal advice or a definitive regulatory interpretation and should be reviewed by qualified compliance professionals.
+
+## Repository note
+
+Regulatory framework documents, organization policy documents, environment-specific configuration, credentials, and local development data are excluded from this repository.

@@ -11,7 +11,7 @@ class VectorRetriever(BaseRetriever):
         self.embedding = EmbeddingFactory.get_embedding()
         self.vector_store = VectorStoreFactory.get_vector_store()
 
-    def retrieve(self, query, top_k=None):
+    def retrieve(self, query, top_k=None, source=Config.ORGANIZATION_SOURCE, document_ids=None):
 
         if top_k is None:
             top_k = Config.TOP_K
@@ -20,7 +20,9 @@ class VectorRetriever(BaseRetriever):
 
         results = self.vector_store.similarity_search(
             query_embedding,
-            top_k
+            top_k,
+            source,
+            document_ids
         )
 
         evidence = []

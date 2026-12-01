@@ -55,7 +55,9 @@ class BM25Store:
     def keyword_search(
             self,
             query,
-            top_k):
+            top_k,
+            source=None,
+            document_ids=None):
 
         if self.bm25 is None:
             return []
@@ -78,6 +80,14 @@ class BM25Store:
             index
             for index in ranked_indexes
             if scores[index] > 0
+            and (
+                source is None
+                or self.metadatas[index].get("source") == source
+            )
+            and (
+                document_ids is None
+                or self.metadatas[index].get("document_id") in document_ids
+            )
         ][:top_k]
 
         for index in ranked_indexes:

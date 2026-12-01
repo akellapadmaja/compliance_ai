@@ -27,6 +27,16 @@ class GroqLLM:
                     ]
                 )
 
+                #return response.choices[0].message.content
+                usage = response.usage
+
+                print(
+                    f"[TOKEN USAGE] "
+                    f"Input: {usage.prompt_tokens} | "
+                    f"Output: {usage.completion_tokens} | "
+                    f"Total: {usage.total_tokens}"
+                )
+
                 return response.choices[0].message.content
 
             except Exception as e:
